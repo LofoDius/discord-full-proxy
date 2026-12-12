@@ -14,14 +14,14 @@
 
 ## Проверка и управление
 
-Чтобы сменить прокси, введите новые параметры и снова нажмите **Install**. Чтобы удалить службу и настройки, нажмите **Uninstall**. Настройки хранятся в `%ProgramFiles%\Full Drover\config\settings.json`. Каталог доступен администраторам и SYSTEM.
+Чтобы сменить прокси, введите новые параметры и снова нажмите **Install**. Чтобы удалить службу и настройки, нажмите **Uninstall**. Настройки хранятся в `%ProgramFiles%\discord-full-proxy\config\settings.json`. Каталог доступен администраторам и SYSTEM.
 
 Из PowerShell администратора можно проверить состояние службы, SOCKS5 и журнал запуска:
 
 ```powershell
-Get-Service FullDrover
-& "$env:ProgramFiles\Full Drover\FullDrover.exe" check
-Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='FullDrover'} -MaxEvents 20
+Get-Service DiscordFullProxy
+& "$env:ProgramFiles\discord-full-proxy\FullDrover.exe" check
+Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='DiscordFullProxy'} -MaxEvents 20
 ```
 
 Команда `check` дополнительно отправляет UDP-запрос к `1.1.1.1:53` через прокси. Если прокси блокирует публичный DNS, этот тест может завершиться ошибкой даже при рабочем голосовом трафике. Чтобы проверить именно перехват Discord, при активной службе откройте Discord и войдите в голосовой канал. В журнале SOCKS5 должны появиться TCP-соединения Discord и UDP-датаграммы голосового канала. Проверьте отправку и приём звука.

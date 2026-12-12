@@ -19,7 +19,7 @@ import (
 	"golang.org/x/sys/windows/svc/eventlog"
 )
 
-const serviceName = "FullDrover"
+const serviceName = "DiscordFullProxy"
 
 // Squirrel's Update.exe is shared by many programs. Match it by Discord's directory.
 const processRules = `Discord.exe;DiscordPTB.exe;DiscordCanary.exe;DiscordDevelopment.exe;*\Discord\*.exe;*\DiscordPTB\*.exe;*\DiscordCanary\*.exe;*\DiscordDevelopment\*.exe`
@@ -145,7 +145,7 @@ func startEngine(root, path string, writeLog func(...any), trace bool) (func(), 
 		return nil, err
 	}
 	// Both the engine and its WinDivert dependency must resolve from this directory.
-	mutexName, err := windows.UTF16PtrFromString(`Global\FullDroverEngine`)
+	mutexName, err := windows.UTF16PtrFromString(`Global\` + serviceName + "Engine")
 	if err != nil {
 		return nil, err
 	}

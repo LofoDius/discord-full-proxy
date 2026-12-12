@@ -5,8 +5,8 @@ if (!$principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
     throw 'Open PowerShell as Administrator and run uninstall.ps1 again.'
 }
 
-$name = 'FullDrover'
-$root = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'Full Drover'
+$name = 'DiscordFullProxy'
+$root = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'discord-full-proxy'
 $exe = Join-Path $root 'FullDrover.exe'
 $config = Join-Path $root 'config'
 $serviceKey = "HKLM:\SYSTEM\CurrentControlSet\Services\$name"
@@ -21,7 +21,7 @@ if (Test-Path -LiteralPath $serviceKey) {
     & (Join-Path $env:SystemRoot 'System32\sc.exe') delete $name
     if ($LASTEXITCODE -ne 0) { throw 'Could not remove the discord-full-proxy service.' }
 }
-Get-NetFirewallRule -Name 'FullDrover-Relay-TCP', 'FullDrover-Relay-UDP' -ErrorAction SilentlyContinue |
+Get-NetFirewallRule -Name "$name-Relay-TCP", "$name-Relay-UDP" -ErrorAction SilentlyContinue |
     Remove-NetFirewallRule
 if (Test-Path -LiteralPath $eventKey) {
     Remove-Item -LiteralPath $eventKey -Force

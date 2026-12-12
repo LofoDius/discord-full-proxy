@@ -10,8 +10,8 @@ if (![Environment]::Is64BitProcess) {
     throw 'discord-full-proxy requires 64-bit Windows and 64-bit PowerShell.'
 }
 
-$name = 'FullDrover'
-$root = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'Full Drover'
+$name = 'DiscordFullProxy'
+$root = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'discord-full-proxy'
 $config = Join-Path $root 'config'
 $exe = Join-Path $root 'FullDrover.exe'
 $serviceCommand = '"' + $exe + '" service'
