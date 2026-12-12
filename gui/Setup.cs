@@ -13,10 +13,24 @@ internal sealed class SetupForm : Form
     private readonly NumericUpDown port = new NumericUpDown { Minimum = 1, Maximum = 65535, Value = 1080 };
     private readonly TextBox login = new TextBox { MaxLength = 255 };
     private readonly TextBox password = new TextBox { MaxLength = 255, UseSystemPasswordChar = true };
-    private readonly Button install = new Button { Text = "Install", AutoSize = true, MinimumSize = new Size(92, 0) };
-    private readonly Button uninstall = new Button { Text = "Uninstall", AutoSize = true, MinimumSize = new Size(92, 0) };
+    private readonly Label hostLabel;
+    private readonly Label portLabel;
+    private readonly Label loginLabel;
+    private readonly Label passwordLabel;
+    private readonly Button install = new Button { AutoSize = true, MinimumSize = new Size(92, 0) };
+    private readonly Button uninstall = new Button { AutoSize = true, MinimumSize = new Size(92, 0) };
+    private readonly ComboBox language = new ComboBox
+    {
+        DropDownStyle = ComboBoxStyle.DropDownList,
+        Width = 110,
+        Anchor = AnchorStyles.Left,
+        Margin = new Padding(0, 3, 10, 3)
+    };
     private readonly Label status = new Label { AutoSize = true, MaximumSize = new Size(360, 0) };
+    private string statusRussian;
+    private string statusEnglish;
     private bool busy;
+    private bool English { get { return language.SelectedIndex == 1; } }
 
     [STAThread]
     private static void Main()
@@ -50,21 +64,41 @@ internal sealed class SetupForm : Form
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         Controls.Add(layout);
 
-        AddField(layout, 0, "&Host", host);
-        AddField(layout, 1, "&Port", port);
-        AddField(layout, 2, "&Login", login);
-        AddField(layout, 3, "P&assword", password);
-
-        var buttons = new FlowLayoutPanel { AutoSize = true, Anchor = AnchorStyles.Right, WrapContents = false };
-        buttons.Margin = new Padding(0, 9, 0, 0);
-        buttons.Controls.Add(install);
-        buttons.Controls.Add(uninstall);
-        layout.Controls.Add(buttons, 1, 4);
+        hostLabel = AddField(layout, 0, host);
+        portLabel = AddField(layout, 1, port);
+        loginLabel = AddField(layout, 2, login);
+        passwordLabel = AddField(layout, 3, password);
 
         status.Margin = new Padding(0, 9, 0, 0);
-        status.Text = "Логин и пароль нужны только для прокси с авторизацией.";
-        layout.Controls.Add(status, 0, 5);
+        layout.Controls.Add(status, 0, 4);
         layout.SetColumnSpan(status, 2);
+
+        var footer = new TableLayoutPanel
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 2,
+            Dock = DockStyle.Fill,
+            Margin = new Padding(0, 9, 0, 0)
+        };
+        footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        var buttons = new FlowLayoutPanel
+        {
+            AutoSize = true, Anchor = AnchorStyles.Right, WrapContents = false, Margin = Padding.Empty
+        };
+        buttons.Controls.Add(install);
+        buttons.Controls.Add(uninstall);
+        footer.Controls.Add(language, 0, 0);
+        footer.Controls.Add(buttons, 1, 0);
+        layout.Controls.Add(footer, 0, 5);
+        layout.SetColumnSpan(footer, 2);
+
+        SetStatus("Логин и пароль нужны только для прокси с авторизацией.",
+            "Enter a username and password if your proxy requires authentication.");
+        language.Items.AddRange(new[] { "Русский", "English" });
+        language.SelectedIndexChanged += (sender, args) => ApplyLanguage();
+        language.SelectedIndex = 0;
 
         AcceptButton = install;
         install.Click += async (sender, args) => await InstallAsync();
@@ -72,11 +106,10 @@ internal sealed class SetupForm : Form
         FormClosing += (sender, args) => { if (busy) args.Cancel = true; };
     }
 
-    private static void AddField(TableLayoutPanel layout, int row, string label, Control field)
+    private static Label AddField(TableLayoutPanel layout, int row, Control field)
     {
         var caption = new Label
         {
-            Text = label,
             AutoSize = true,
             Anchor = AnchorStyles.Left,
             Margin = new Padding(0, 4, 16, 4),
@@ -88,6 +121,31 @@ internal sealed class SetupForm : Form
         field.Margin = new Padding(0, 4, 0, 4);
         layout.Controls.Add(caption, 0, row);
         layout.Controls.Add(field, 1, row);
+        return caption;
+    }
+
+    private string Translate(string russian, string english)
+    {
+        return English ? english : russian;
+    }
+
+    private void ApplyLanguage()
+    {
+        hostLabel.Text = Translate("&Хост", "&Host");
+        portLabel.Text = Translate("&Порт", "&Port");
+        loginLabel.Text = Translate("&Логин", "&Login");
+        passwordLabel.Text = Translate("Па&роль", "P&assword");
+        install.Text = Translate("Установить", "Install");
+        uninstall.Text = Translate("Удалить", "Uninstall");
+        language.AccessibleName = Translate("Язык", "Language");
+        status.Text = Translate(statusRussian, statusEnglish);
+    }
+
+    private void SetStatus(string russian, string english)
+    {
+        statusRussian = russian;
+        statusEnglish = english;
+        status.Text = Translate(russian, english);
     }
 
     private async Task InstallAsync()
@@ -95,13 +153,15 @@ internal sealed class SetupForm : Form
         string server = host.Text.Trim();
         if (server.Length == 0 || server.IndexOfAny(new[] { ':', '/', '\\', ' ', '@', '?', '#' }) >= 0)
         {
-            status.Text = "Введите IPv4-адрес или имя SOCKS5-сервера в поле Host.";
+            SetStatus("Введите IPv4-адрес или имя SOCKS5-сервера в поле «Хост».",
+                "Enter the SOCKS5 server's IPv4 address or hostname in the Host field.");
             host.Focus();
             return;
         }
         if ((login.Text.Length == 0) != (password.Text.Length == 0))
         {
-            status.Text = "Заполните оба поля авторизации или оставьте оба пустыми.";
+            SetStatus("Заполните оба поля авторизации или оставьте оба пустыми.",
+                "Enter both a username and a password, or leave both fields blank.");
             (login.Text.Length == 0 ? login : password).Focus();
             return;
         }
@@ -121,20 +181,30 @@ internal sealed class SetupForm : Form
             return;
 
         bool installing = settings != null;
+        bool english = English;
         SetBusy(true);
-        status.Text = installing ? "Проверяем SOCKS5 и запускаем службу…" : "Удаляем службу…";
+        if (installing)
+            SetStatus("Проверяем SOCKS5 и запускаем службу…", "Checking SOCKS5 and starting the service…");
+        else
+            SetStatus("Удаляем службу…", "Removing the service…");
         try
         {
-            await Task.Run(() => RunScript(script, settings));
+            await Task.Run(() => RunScript(script, settings, english));
             password.Clear();
-            status.Text = installing
-                ? "Служба запущена. Полностью закройте Discord через трей и откройте его снова."
-                : "Служба и настройки удалены.";
+            if (installing)
+                SetStatus("Служба запущена. Полностью закройте Discord через трей и откройте его снова.",
+                    "The service is running. Quit Discord from the system tray and reopen it.");
+            else
+                SetStatus("Служба и настройки удалены.", "The service and settings were removed.");
         }
         catch (Exception error)
         {
-            status.Text = installing ? "Установка не завершена." : "Удаление не завершено.";
-            MessageBox.Show(this, error.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            if (installing)
+                SetStatus("Установка не завершена.", "Installation failed.");
+            else
+                SetStatus("Удаление не завершено.", "Uninstallation failed.");
+            MessageBox.Show(this, status.Text + Environment.NewLine + Environment.NewLine + error.Message,
+                Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         finally
         {
@@ -145,16 +215,18 @@ internal sealed class SetupForm : Form
     private void SetBusy(bool value)
     {
         busy = value;
-        host.Enabled = port.Enabled = login.Enabled = password.Enabled = install.Enabled = uninstall.Enabled = !value;
+        host.Enabled = port.Enabled = login.Enabled = password.Enabled = install.Enabled = uninstall.Enabled = language.Enabled = !value;
         UseWaitCursor = value;
     }
 
-    private static void RunScript(string script, string settings)
+    private static void RunScript(string script, string settings, bool english)
     {
         string directory = AppDomain.CurrentDomain.BaseDirectory;
         string scriptPath = Path.Combine(directory, script);
         if (!File.Exists(scriptPath))
-            throw new FileNotFoundException("Распакуйте всю папку discord-full-proxy и откройте установщик из неё.", scriptPath);
+            throw new FileNotFoundException(english
+                ? "Extract the entire discord-full-proxy folder and open the installer from that folder."
+                : "Распакуйте всю папку discord-full-proxy и откройте установщик из неё.", scriptPath);
 
         string powershell = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
         var startInfo = new ProcessStartInfo
@@ -192,7 +264,7 @@ internal sealed class SetupForm : Form
             string[] lines = detail.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
             throw new InvalidOperationException(lines.Length > 0
                 ? lines[0].Trim()
-                : "Установщик завершился с кодом " + process.ExitCode + ".");
+                : (english ? "The installer exited with code " : "Установщик завершился с кодом ") + process.ExitCode + ".");
         }
     }
 }
