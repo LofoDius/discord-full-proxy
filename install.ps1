@@ -13,11 +13,12 @@ if (![Environment]::Is64BitProcess) {
 $name = 'DiscordFullProxy'
 $root = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'discord-full-proxy'
 $config = Join-Path $root 'config'
-$exe = Join-Path $root 'FullDrover.exe'
+$exeName = 'discord-full-proxy.exe'
+$exe = Join-Path $root $exeName
 $serviceCommand = '"' + $exe + '" service'
 $serviceKey = "HKLM:\SYSTEM\CurrentControlSet\Services\$name"
 $eventKey = "HKLM:\SYSTEM\CurrentControlSet\Services\EventLog\Application\$name"
-$files = 'FullDrover.exe', 'ProxyBridgeCore.dll', 'WinDivert.dll', 'WinDivert64.sys',
+$files = $exeName, 'ProxyBridgeCore.dll', 'WinDivert.dll', 'WinDivert64.sys',
     'ProxyBridge-LICENSE.txt', 'WinDivert-LICENSE.txt', 'Go-LICENSE.txt', 'x-sys-LICENSE.txt'
 $system = Join-Path $env:SystemRoot 'System32'
 

@@ -120,7 +120,7 @@ try {
     $env:GOOS = 'windows'
     $env:GOARCH = 'amd64'
     $env:CGO_ENABLED = '0'
-    Invoke-Checked go.exe @('build', '-trimpath', '-o', (Join-Path $dist 'FullDrover.exe'), '.')
+    Invoke-Checked go.exe @('build', '-trimpath', '-o', (Join-Path $dist 'discord-full-proxy.exe'), '.')
     $goRoot = & go.exe env GOROOT
     $xSys = & go.exe list -m -f '{{.Dir}}' golang.org/x/sys
     if ($LASTEXITCODE -ne 0 -or !$xSys) { throw 'Could not locate the golang.org/x/sys module.' }

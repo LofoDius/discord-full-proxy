@@ -7,7 +7,8 @@ if (!$principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 
 $name = 'DiscordFullProxy'
 $root = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'discord-full-proxy'
-$exe = Join-Path $root 'FullDrover.exe'
+$exeName = 'discord-full-proxy.exe'
+$exe = Join-Path $root $exeName
 $config = Join-Path $root 'config'
 $serviceKey = "HKLM:\SYSTEM\CurrentControlSet\Services\$name"
 $eventKey = "HKLM:\SYSTEM\CurrentControlSet\Services\EventLog\Application\$name"
@@ -35,7 +36,7 @@ function Remove-EmptyDirectory {
     }
 }
 
-$files = 'FullDrover.exe', 'ProxyBridgeCore.dll', 'WinDivert.dll', 'WinDivert64.sys',
+$files = $exeName, 'ProxyBridgeCore.dll', 'WinDivert.dll', 'WinDivert64.sys',
     'ProxyBridge-LICENSE.txt', 'WinDivert-LICENSE.txt', 'Go-LICENSE.txt', 'x-sys-LICENSE.txt', 'config\settings.json'
 foreach ($file in $files) {
     $path = Join-Path $root $file

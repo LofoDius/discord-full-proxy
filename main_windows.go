@@ -20,6 +20,7 @@ import (
 )
 
 const serviceName = "DiscordFullProxy"
+const usage = "usage: discord-full-proxy.exe configure|check|run|service"
 
 // Squirrel's Update.exe is shared by many programs. Match it by Discord's directory.
 const processRules = `Discord.exe;DiscordPTB.exe;DiscordCanary.exe;DiscordDevelopment.exe;*\Discord\*.exe;*\DiscordPTB\*.exe;*\DiscordCanary\*.exe;*\DiscordDevelopment\*.exe`
@@ -39,7 +40,7 @@ func run() error {
 	root := filepath.Dir(exe)
 	path := filepath.Join(root, "config", "settings.json")
 	if len(os.Args) != 2 {
-		return errors.New("usage: FullDrover.exe configure|check|run|service")
+		return errors.New(usage)
 	}
 	switch os.Args[1] {
 	case "configure":
@@ -72,7 +73,7 @@ func run() error {
 	case "register-eventlog":
 		return eventlog.InstallAsEventCreate(serviceName, eventlog.Error|eventlog.Warning|eventlog.Info)
 	default:
-		return errors.New("usage: FullDrover.exe configure|check|run|service")
+		return errors.New(usage)
 	}
 }
 

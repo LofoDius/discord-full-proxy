@@ -20,7 +20,7 @@
 
 ```powershell
 Get-Service DiscordFullProxy
-& "$env:ProgramFiles\discord-full-proxy\FullDrover.exe" check
+& "$env:ProgramFiles\discord-full-proxy\discord-full-proxy.exe" check
 Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='DiscordFullProxy'} -MaxEvents 20
 ```
 
